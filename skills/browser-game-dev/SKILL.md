@@ -33,11 +33,16 @@ Paths are relative to the skill folder. Read only the chapters needed for the cu
 | How do I fix plastic materials or repetitive terrain? | [01–20 · Surfaces](references/surfaces.md) |
 | Which light, shadow, water or atmospheric technique fits? | [21–40 · Light and depth](references/light-depth.md) |
 | How do I improve effects, anti-aliasing and the grade? | [41–60 · Motion and finish](references/finish.md) |
+| Advanced GI, weather, water, reconstruction, simulation, GPU and lens techniques | [61–125 · Advanced techniques](references/advanced.md) |
 | How should colour management or post-processing be wired? | [Renderer notes](references/renderers.md) |
 | Why is the game stuttering, and what can I reduce? | [Measurement](references/measurement.md) |
 | How can I demonstrate the game works and prevent regressions? | [Playtest protocol](references/playtest.md) |
 
 For a custom local simulation, adapt the optional [fixed-step clock and action buffer](assets/loop.mjs) and [executable contract tests](assets/loop.test.mjs). Use them as examples in engines that own the loop. Plain Markdown guidance works without Node or any helper.
+
+## Add a specialist only when available
+
+For a new engine integration consult its installed skill, for example `threejs-gltf-loading` or `phaser-core`. For one browser replay use `web-game-playtest`. For test, edit and replay use `game-autonomous-playtest`. Use `game-mobile-optimization` for a phone-specific slowdown and `game-visual-polish` for isolated art review. The bundled chapters cover each core workflow when installed alone. See [browser engineering](references/browser-engineering.md) for worker ownership, WASM, GPU fallback and pressure testing.
 
 ## Finish the task
 

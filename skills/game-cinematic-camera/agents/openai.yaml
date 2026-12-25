@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cinematic gameplay cameras"
+  short_description: "Guide and test cinematic gameplay cameras"
+  default_prompt: "Use $game-cinematic-camera to review or implement cinematic gameplay cameras in my game and verify the result."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Authoritative network play"
+  short_description: "Guide and test authoritative network play"
+  default_prompt: "Use $game-multiplayer-advanced to review or implement authoritative network play in my game and verify the result."

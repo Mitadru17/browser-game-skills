@@ -1,0 +1,4 @@
+interface:
+  display_name: "Readable game effects"
+  short_description: "Guide and test readable game effects"
+  default_prompt: "Use $game-vfx to review or implement readable game effects in my game and verify the result."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "World building and spatial storytelling"
+  short_description: "Guide and test world building and spatial storytelling"
+  default_prompt: "Use $game-world-building to review or implement world building and spatial storytelling in my game and verify the result."

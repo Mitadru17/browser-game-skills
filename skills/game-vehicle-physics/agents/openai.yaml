@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vehicle handling and racing"
+  short_description: "Guide and test vehicle handling and racing"
+  default_prompt: "Use $game-vehicle-physics to review or implement vehicle handling and racing in my game and verify the result."

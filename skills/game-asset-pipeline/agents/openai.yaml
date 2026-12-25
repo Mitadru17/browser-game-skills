@@ -1,0 +1,4 @@
+interface:
+  display_name: "Asset pipeline and runtime budgets"
+  short_description: "Guide and test asset pipeline and runtime budgets"
+  default_prompt: "Use $game-asset-pipeline to review or implement asset pipeline and runtime budgets in my game and verify the result."

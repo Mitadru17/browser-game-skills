@@ -18,7 +18,7 @@ Work from the player's view. Translate adjectives into a visible defect, a likel
 
 ## Select the right reference
 
-Open just the relevant file or section relative to this folder. The numbers form a menu of 60 techniques, never a quota.
+Open just the relevant file or section relative to this folder. The numbers form a menu of 125 techniques, never a quota.
 
 | Need | Reference |
 |---|---|
@@ -26,6 +26,7 @@ Open just the relevant file or section relative to this folder. The numbers form
 | Flat, shiny, repeated or stretched surfaces, inconsistent asset scale | [01–20 · Surfaces](references/surfaces.md) |
 | Weightless objects, black interiors, water, glass, fog or night scenes | [21–40 · Light and depth](references/light-depth.md) |
 | Jagged edges, flicker, dull highlights, impact, colour or lens effects | [41–60 · Motion and finish](references/finish.md) |
+| Advanced GI, weather, water, reconstruction, simulation, GPU and lens techniques | [61–125 · Advanced techniques](references/advanced.md) |
 | Actual renderer setup, Three.js passes, engine differences | [Renderer notes](references/renderers.md) |
 | Slow frames, quality levels, comparable captures and sign-off | [Measurement](references/measurement.md) |
 

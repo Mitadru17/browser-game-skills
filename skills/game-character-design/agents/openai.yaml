@@ -1,0 +1,4 @@
+interface:
+  display_name: "Character design and modular rigs"
+  short_description: "Guide and test character design and modular rigs"
+  default_prompt: "Use $game-character-design to review or implement character design and modular rigs in my game and verify the result."

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Light</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#100f22;color:#fbeddf;font:16px system-ui,sans-serif}
+main{width:min(94vw,920px,max(520px, 200svh - 420px));padding:16px 0}header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font:900 clamp(23px,5vw,40px) system-ui;letter-spacing:-.04em;margin:0}output{color:#81efdb;font:bold 16px monospace}
+canvas{width:100%;display:block;border-radius:14px;margin:16px 0;touch-action:none}button{cursor:pointer;background:#323151;color:white;padding:14px 20px;border:0;border-radius:9px;font:bold 16px system-ui;touch-action:manipulation}
+button:first-child{color:#0e2530;background:#81efdb}p{line-height:1.45;color:#d8cce4}button:focus-visible{outline:3px solid #ffc187}
+</style><main><header><h1>Last Light</h1><output aria-live="polite"></output></header>
+<canvas width="800" height="400" aria-label="Start the run, then jump just before the gap. Reach the flag. Use Space, tap the scene or use the button."></canvas>
+<footer><div><button id="action">Start run</button></div><div><button id="pause">Pause</button> <button id="reset">Retry</button></div></footer><p>Start the run, then jump just before the gap. Reach the flag. Use Space, tap the scene or use the button.</p></main>
+<script>
+'use strict';
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),statusEl=document.querySelector('output');
+const pauseBtn=document.querySelector('#pause');
+function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
+function poly(points,fill){
+  c.beginPath();for(const [x,y] of points)c.lineTo(x,y);
+  c.closePath();c.fillStyle=fill;c.fill();
+}
+function sky(){
+ const g=c.createLinearGradient(0,0,0,320);
+ g.addColorStop(0,'#373066');g.addColorStop(.54,'#ed7283');g.addColorStop(1,'#ffd697');rect(0,0,800,400,g);
+ c.fillStyle='#ffe1a3';c.beginPath();c.arc(490,163,68,0,7);c.fill();
+ for(let i=0;i<40;i++)rect((i*379+13*i*i)%800,(i*i*27+7*i+3)%113,2,2,'#ffe0cb');
+ for(let k=0;k<3;k++)for(let i=-3;i<10;i++){
+  const x=111*i+36*k,b=222+k*42,h=62+39*Math.sin(i*18+k*2);
+  poly([[x-155,b],[x,b-h],[x+145,b]],['#a65582','#553564','#282147'][k]);
+ }
+}
+let mode,t,previous=0,remaining=0;
+let x,y,vy;
+const action=document.querySelector('#action');
+function init(){x=90;y=300;vy=0}
+function progress(){return mode==='ready'?'Ready':Math.floor((x-90)/6.1)+'%'}
+function play(){
+ if(mode==='ready'){mode='playing';previous=performance.now()}
+ else if(mode==='playing'&&y===300&&vy===0)vy=-470;
+ else if(mode==='lost'||mode==='won')reset();
+ render()
+}
+action.onclick=play;canvas.onpointerdown=play;
+addEventListener('keydown',e=>{
+ if(e.code==='Space'&&!e.repeat&& !['pause','reset'].includes(document.activeElement.id)){e.preventDefault();play()}
+});
+function tick(dt){
+ t+=dt;x+=174*dt;
+ const old=y;vy+=1000*dt;y+=vy*dt;
+ if((x<=325||x>=425)&&old<=300&&y>=300){y=300;vy=0}
+ if(y>399)mode='lost';else if(x>=700)mode='won';
+}
+function paint(){
+ sky();
+ for(const [a,w] of [[0,325],[425,375]]){
+  rect(a,300,w,100,'#161732');rect(a,300,w,10,'#fa926f');rect(a,300,w,4,'#ffdda6');
+  for(let i=0;i<w-20;i+=27)rect(a+i,310,18,6+i%23,'#412950')
+ }
+ rect(700,207,5,93,'#191833');poly([[705,208],[760,208],[744,223],[760,238],[705,238]],'#75f1d7');
+ for(let i=0;i<5;i++){const a=300+i*39,b=196+(i-2)**2*9;poly([[a,b-8],[a+6,b],[a,b+8],[a-6,b]],'#ffe99f')}
+ const ink='#171535';rect(x-11,y-43,24,27,ink);rect(x-12,y-46,28,14,'#79f1d4');
+ rect(x+2,y-39,15,9,'#ffddad');rect(x+10,y-39,3,5,ink);rect(x-23,y-26,36,6,'#ff454c');
+ rect(x-34,y-30,14,5,'#ff454c');rect(x-9,y-19,18,12,'#6be4dd');
+ rect(x-10,y-9,8,9,ink);rect(x+4,y-9,8,9,ink);
+ action.textContent=mode==='ready'?'Start run':mode==='playing'?'Jump':mode==='paused'?'Paused':'Reset';
+}
+function render(){
+ paint();const label=mode==='won'?'Complete':mode==='lost'?'Missed · retry':mode==='paused'?'Paused':progress();
+ if(statusEl.value!==label)statusEl.value=label;
+ pauseBtn.textContent=mode==='paused'?'Resume':'Pause';
+ pauseBtn.disabled=!['playing','paused'].includes(mode);
+}
+function reset(){mode='ready';t=0;remaining=0;init();render();if(document.activeElement.id==='reset')action.focus({preventScroll:true})}
+function toggle(){
+ if(mode==='playing')mode='paused';else if(mode==='paused')mode='playing';
+ previous=performance.now();render();
+}
+pauseBtn.onclick=toggle;document.querySelector('#reset').onclick=reset;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='playing')toggle()});
+function frame(now){
+ if(mode==='playing'){
+  remaining+=Math.min(.1,Math.max(0,(now-previous)/1000));
+  while(remaining>=1/120&&mode==='playing'){tick(1/120);remaining-=1/120}
+  render()
+ }
+ previous=now;requestAnimationFrame(frame);
+}
+reset();requestAnimationFrame(frame);
+</script></html>

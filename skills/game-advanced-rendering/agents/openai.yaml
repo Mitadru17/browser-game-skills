@@ -1,0 +1,4 @@
+interface:
+  display_name: "Advanced real-time rendering"
+  short_description: "Guide and test advanced real-time rendering"
+  default_prompt: "Use $game-advanced-rendering to review or implement advanced real-time rendering in my game and verify the result."

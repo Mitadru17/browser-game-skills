@@ -1,0 +1,4 @@
+interface:
+  display_name: "Art direction at gameplay scale"
+  short_description: "Guide and test art direction at gameplay scale"
+  default_prompt: "Use $game-art-director to review or implement art direction at gameplay scale in my game and verify the result."

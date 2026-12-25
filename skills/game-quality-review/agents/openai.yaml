@@ -1,0 +1,4 @@
+interface:
+  display_name: "Evidence-based game review"
+  short_description: "Guide and test evidence-based game review"
+  default_prompt: "Use $game-quality-review to review or implement evidence-based game review in my game and verify the result."

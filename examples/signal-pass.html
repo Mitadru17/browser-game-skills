@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal Pass</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#100f22;color:#fbeddf;font:16px system-ui,sans-serif}
+main{width:min(94vw,920px,max(520px, 200svh - 420px));padding:16px 0}header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font:900 clamp(23px,5vw,40px) system-ui;letter-spacing:-.04em;margin:0}output{color:#81efdb;font:bold 16px monospace}
+canvas{width:100%;display:block;border-radius:14px;margin:16px 0;touch-action:none}button{cursor:pointer;background:#323151;color:white;padding:14px 20px;border:0;border-radius:9px;font:bold 16px system-ui;touch-action:manipulation}
+button:first-child{color:#0e2530;background:#81efdb}p{line-height:1.45;color:#d8cce4}button:focus-visible{outline:3px solid #ffc187}
+</style><main><header><h1>Signal Pass</h1><output aria-live="polite"></output></header>
+<canvas width="800" height="400" aria-label="Steer through three golden gates in order. Use the arrow keys, tap either half of the scene or press Left and Right. Your first move starts the run."></canvas>
+<footer><div><button id="left">← Left</button> <button id="right">Right →</button></div><div><button id="pause">Pause</button> <button id="reset">Retry</button></div></footer><p>Steer through three golden gates in order. Use the arrow keys, tap either half of the scene or press Left and Right. Your first move starts the run.</p></main>
+<script>
+'use strict';
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),statusEl=document.querySelector('output');
+const pauseBtn=document.querySelector('#pause');
+function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
+function poly(points,fill){
+  c.beginPath();for(const [x,y] of points)c.lineTo(x,y);
+  c.closePath();c.fillStyle=fill;c.fill();
+}
+function sky(){
+ const g=c.createLinearGradient(0,0,0,320);
+ g.addColorStop(0,'#373066');g.addColorStop(.54,'#ed7283');g.addColorStop(1,'#ffd697');rect(0,0,800,400,g);
+ c.fillStyle='#ffe1a3';c.beginPath();c.arc(490,163,68,0,7);c.fill();
+ for(let i=0;i<40;i++)rect((i*379+13*i*i)%800,(i*i*27+7*i+3)%113,2,2,'#ffe0cb');
+ for(let k=0;k<3;k++)for(let i=-3;i<10;i++){
+  const x=111*i+36*k,b=222+k*42,h=62+39*Math.sin(i*18+k*2);
+  poly([[x-155,b],[x,b-h],[x+145,b]],['#a65582','#553564','#282147'][k]);
+ }
+}
+let mode,t,previous=0,remaining=0;
+let lane,car,passed;
+const gates=[-1,1,0];
+function init(){car=lane=passed=0}
+function progress(){return passed+' / 3 gates'}
+function steer(dir){
+ if(mode==='ready'){mode='playing';previous=performance.now()}
+ if(mode==='playing')lane=Math.min(1,Math.max(-1,lane+dir));
+}
+document.querySelector('#left').onclick=()=>steer(-1);
+document.querySelector('#right').onclick=()=>steer(1);
+canvas.onpointerdown=e=>steer(e.clientX<canvas.getBoundingClientRect().left+canvas.clientWidth/2?-1:1);
+addEventListener('keydown',e=>{
+ if(e.repeat)return;
+ if(e.code==='ArrowLeft')steer(-1);
+ if(e.code==='ArrowRight')steer(1);
+});
+function tick(dt){
+ t+=dt;car+=(lane-car)*(1-Math.exp(-14*dt));
+ if(t>=2*(passed+1)){
+  if(Math.abs(car-gates[passed])>.39)mode='lost';
+  else if(++passed===gates.length)mode='won';
+ }
+}
+// Pinhole projection. Coordinates in metres, +Z points down the course.
+function project(x,y,z){return [400+460*x/z,167+460*(2.2-y)/z]}
+function slab(x1,x2,z1,z2,color){
+ poly([project(x1,0,z1),project(x2,0,z1),project(x2,0,z2),project(x1,0,z2)],color)
+}
+function paint(){
+ sky();rect(0,182,800,218,'#241f43');
+ slab(-5.2,5.2,4,120,'#473159');
+ for(let i=22;i>=1;i--){
+  const z=6*i-(t*12)%6+4;
+  for(const a of [-5.2,5])slab(a,a+.2,z,z+4,'#ef947e');
+  for(const a of [-1.5,1.5])slab(a-.035,a+.035,z,z+2.8,'#f4cdba')
+ }
+ for(let i=2;i>=passed;i--){
+  const z=6+(2*(i+1)-t)*12,mid=gates[i]*3;
+  const hue=i===passed?'#ffcf65':'#c78ba7';
+  for(const a of [mid-1.3,mid+1.12])poly([project(a,0,z),project(a+.18,0,z),project(a+.18,3,z),project(a,3,z)],hue);
+  poly([project(mid-1.3,3,z),project(mid+1.3,3,z),project(mid+1.3,2.7,z),project(mid-1.3,2.7,z)],hue);
+ }
+ const x=car*3;
+ const face=(pts,color)=>poly(pts.map(([dx,y,z])=>project(x+dx,y,z)),color);
+ face([[-.94,0,5.7],[.94,0,5.7],[.65,0,7],[-.65,0,7]],'#1c1932');
+ face([[-.77,.22,5.7],[.77,.22,5.7],[.78,.73,5.7],[-.78,.73,5.7]],'#269594');
+ face([[-.78,.73,5.7],[.78,.73,5.7],[.52,1.1,6.7],[-.52,1.1,6.7]],'#71ffe0');
+ face([[-.57,.8,5.9],[.57,.8,5.9],[.42,1,6.5],[-.42,1,6.5]],'#182241');
+ for(const a of [-.62,.37])face([[a,.41,5.68],[a+.25,.41,5.68],[a+.25,.59,5.68],[a,.59,5.68]],'#ff846a')
+}
+function render(){
+ paint();const label=mode==='won'?'Complete':mode==='lost'?'Missed · retry':mode==='paused'?'Paused':progress();
+ if(statusEl.value!==label)statusEl.value=label;
+ pauseBtn.textContent=mode==='paused'?'Resume':'Pause';
+ pauseBtn.disabled=!['playing','paused'].includes(mode);
+}
+function reset(){mode='ready';t=0;remaining=0;init();render()}
+function toggle(){
+ if(mode==='playing')mode='paused';else if(mode==='paused')mode='playing';
+ previous=performance.now();render();
+}
+pauseBtn.onclick=toggle;document.querySelector('#reset').onclick=reset;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='playing')toggle()});
+function frame(now){
+ if(mode==='playing'){
+  remaining+=Math.min(.1,Math.max(0,(now-previous)/1000));
+  while(remaining>=1/120&&mode==='playing'){tick(1/120);remaining-=1/120}
+  render()
+ }
+ previous=now;requestAnimationFrame(frame);
+}
+reset();requestAnimationFrame(frame);
+</script></html>

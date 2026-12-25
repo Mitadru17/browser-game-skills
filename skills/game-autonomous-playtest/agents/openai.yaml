@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bounded playtest and repair"
+  short_description: "Guide and test bounded playtest and repair"
+  default_prompt: "Use $game-autonomous-playtest to review or implement bounded playtest and repair in my game and verify the result."

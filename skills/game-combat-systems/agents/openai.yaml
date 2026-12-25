@@ -1,0 +1,4 @@
+interface:
+  display_name: "Combat systems and response windows"
+  short_description: "Guide and test combat systems and response windows"
+  default_prompt: "Use $game-combat-systems to review or implement combat systems and response windows in my game and verify the result."

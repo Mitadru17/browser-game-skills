@@ -1,0 +1,4 @@
+interface:
+  display_name: "Streaming open worlds"
+  short_description: "Guide and test streaming open worlds"
+  default_prompt: "Use $game-open-world to review or implement streaming open worlds in my game and verify the result."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Locomotion, IK and physical animation"
+  short_description: "Guide and test locomotion, ik and physical animation"
+  default_prompt: "Use $game-animation-systems to review or implement locomotion, ik and physical animation in my game and verify the result."

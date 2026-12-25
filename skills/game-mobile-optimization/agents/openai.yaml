@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile performance and touch"
+  short_description: "Guide and test mobile performance and touch"
+  default_prompt: "Use $game-mobile-optimization to review or implement mobile performance and touch in my game and verify the result."
