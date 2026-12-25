@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Visual Polish"
+  short_description: "Diagnose and improve game art, lighting and readability"
+  default_prompt: "Use $game-visual-polish to diagnose this scene and improve its visuals within the frame budget."

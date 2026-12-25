@@ -1,0 +1,33 @@
+# 21–40 · Lighting, shadow and depth
+
+Place the player in sunlight, shade and a transition. Hold exposure steady during diagnosis. Check shape in grayscale and remove light contributions one by one. Save a dark and a bright view before changing global intensity.
+
+## Shape and contact
+
+21. **Key, fill, rim and colour temperature.** Establish a dominant direction motivated by the scene. Use broad sky fill and local bounce to retain shadow detail. A backlight can separate the character. In a night scene, light the route through contrast and pools of illumination. Check the cue with saturation removed.
+22. **Image-based lighting (IBL), HDRI and PMREM.** Match the background, main source and environment orientation. A prefiltered radiance map supplies increasing blur for rough reflections. Rotate a glossy sphere and a rough sphere together. Reuse a prefiltered environment until its source changes.
+23. **Global illumination (GI), irradiance probes and lightmaps.** Bake stable indirect light for architecture and sample probes for moving actors. Validate lightmap UV separation and padding. Walk across a doorway and watch for a character popping in brightness or receiving the same bounce twice.
+24. **Reflection probes and parallax correction.** A local cubemap anchors interiors better than a distant sky. Box-project reflections for rooms when available and blend overlapping influence regions. Check the floor while walking past a wall. Bake static probes and stagger dynamic captures.
+25. **Soft directional shadows and percentage-closer filtering (PCF).** Fit the shadow frustum to useful receivers and casters before raising resolution. Inspect texels on the ground. Adjust depth and normal bias in small steps against acne and detached feet, called peter-panning. Check grazing slopes and thin objects.
+26. **Contact-hardening shadows and PCSS.** A blocker search estimates softening with distance from the caster. Compare under a boot and beyond an elevated railing. Limit search radius and samples. Use filtered maps or a baked penumbra when cost or noise rises.
+27. **Cascaded shadow maps (CSM) and texel snapping.** Allocate near precision to the player, blend cascade transitions and stabilize projections to reduce crawling. Strafe slowly across split boundaries. Shorten the shadow distance and fade to baked occlusion on lower tiers.
+28. **Contact shadows and blob shadows.** Test the object's real ground height and pivot first. For fine contacts use a short screen-space ray or a projected soft footprint aligned to the ground. Fade with height and slope. Keep jumps legible and avoid projecting onto the floor below a bridge.
+29. **Ambient occlusion (AO, SSAO, GTAO).** Baked AO suits stable creases. Screen-space or ground-truth-inspired AO can ground dynamic contacts. Tune radius in relation to the object, limit darkening mainly to indirect light and inspect silhouettes for halos. Avoid multiplying several AO sources into black seams.
+30. **Fresnel reflectance and artistic rim light.** Reflectance often grows at grazing angles. Check the material's existing Fresnel term before adding an art-directed rim. Modulate a separate rim by light direction, visibility and a mask. Inspect at normal incidence and along silhouettes to prevent a permanent outline.
+
+## Distance, reflections and water
+
+31. **Atmospheric perspective, exponential fog and height fog.** Compress contrast with distance and match the horizon sky. For low mist, vary density with altitude. Keep the nearest hazard visible beyond stopping distance. Ensure opaque geometry, sky and transparent particles agree about fog.
+32. **Volumetric fog and light shafts.** Use density and occlusion to make a beam appear only where light can reach scattering media. Limit the volume, integrate at reduced resolution and inspect temporal trails. Use depth fog and a few softened cards for fixed distant shafts.
+33. **Planar reflection.** Mirror a camera across a dominant plane, clip against the surface, exclude its own reflection draw and avoid recursive captures. Test at water level. Reduce resolution or update rate only if movement stays coherent. Extra views can repeat most scene draw calls.
+34. **Screen-space reflections (SSR).** March against visible depth, fade for rough surfaces, uncertain hits and screen boundaries. Blend missed rays into an environment or local probe. Pan a bright object offscreen. Compare actual costs with a planar reflection on the target GPU.
+35. **Wave spectra, dual normals and Gerstner waves.** Combine distinct directions and speeds. Use geometry for the nearest silhouette and normals for smaller ripples. Keep steepness low enough to avoid folding. Share the dominant wave phase with boats and buoyant contacts.
+36. **Depth-based water colour and refraction.** Compare water and opaque scene depths in the same linear view space. Adjust absorption by thickness, clamp distortion near foreground discontinuities and handle missing depth. Check the shoreline, shallow submerged objects and sky boundary.
+37. **Shore foam, wakes and flow maps.** Break a shallow intersection band with noise. Carry foam along a flow field and fade wakes behind moving actors. Gate by impact speed or turbulence. Keep static edges uneven and avoid a bright outline around every submerged object.
+38. **Water caustics.** Project a moving focused-light pattern onto lit receivers under the surface. Two differently oriented scrolling layers can approximate it. Mask by light visibility, depth and receiver direction. Verify the pattern disappears in deep shade and above water unless reflected light is intentional.
+39. **Soft particles, depth fade and aerial dust.** Fade smoke against opaque depth to hide card intersections. Modulate colour with local light and fog. Reduce large transparent layers before cutting tiny particles. On devices without usable depth textures, shrink, reposition or fade cards early.
+40. **Weather, heat haze and local distortion.** Anchor rain and snow to world motion, shelter interiors and connect splashes to surfaces. Restrict distortion to hot plumes or local effects. Check a moving crosshair and UI boundaries. Provide a reduced-motion or low-cost path without screen warping.
+
+## Worked diagnosis · a floating character
+
+Check the collision shape, animation foot contact and mesh origin on a slope. If the sole physically floats, correct pose or offset. If the gap appears only with the sun enabled, inspect bias, caster flags and near shadow coverage. If it appears in shade, add restrained ambient contact or a grounded projection. Recheck stairs, the jump apex, landing and the lowest tier. The shadow must never imply a landing before the simulation registers one.

@@ -1,0 +1,21 @@
+{
+  "name": "mitadru-game-skills",
+  "owner": { "name": "Mitadru17" },
+  "metadata": {
+    "description": "Portable skills for building browser games and improving game visuals.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "browser-game-skills",
+      "description": "Build, playtest and polish browser games with gameplay recipes and 60 rendering techniques.",
+      "version": "1.0.0",
+      "author": { "name": "Mitadru17" },
+      "repository": "https://github.com/Mitadru17/browser-game-skills",
+      "license": "MIT",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/browser-game-dev", "./skills/game-visual-polish"]
+    }
+  ]
+}

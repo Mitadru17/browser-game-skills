@@ -1,0 +1,36 @@
+# 01–20 · Surface construction
+
+Start with one representative asset under a neutral environment and a moving key light. Include a familiar scale reference, a smooth dielectric sphere and a rough metallic swatch if helpful. Check the asset in context after each edit. Inspect UVs, transforms and colour first when several materials fail together.
+
+## Geometry and colour
+
+01. **Linear workflow and colour spaces.** Decode colour textures according to their encoding, usually sRGB for base colour and painted emission. Sample normals, roughness, metalness, masks, height and AO as data. Work in linear light for PBR. Apply the intended display transform once. Check a neutral ramp and known swatches for double conversion. Preserve a deliberately palette-driven sprite path.
+02. **Physically based rendering (PBR), BRDF and energy conservation.** Compare a highlight as the camera moves. A BRDF describes how light scatters between light and view directions. Use the engine's energy-conserving material before adding custom lobes. Remove highlights and shadows painted into a relit base colour unless the style needs them.
+03. **Metalness and dielectric response.** Bare conductors have tinted reflections and little diffuse return. Paint, rust, rubber and stone are dielectrics. Use masks to expose worn metal beneath paint. Intermediate values can describe filtered boundaries. A dark metal may simply have nothing bright to reflect.
+04. **Roughness maps and microfacets.** Roughness broadens reflected detail. Compare polished handles, scuffed edges and chalky recesses under one moving source. Derive wear from use, break up uniform values slowly and check for sparkle. Invert a gloss map only after confirming its convention.
+05. **Bevels, chamfers and weighted normals.** Give a hero edge enough width to catch a moving highlight at gameplay distance. Harden intended seams, preserve the silhouette and use weighted normals to keep broad faces flat. Bake tiny bevels for distant props. Inspect mirrored or nonuniformly scaled meshes for flipped faces.
+06. **Texel density and UV padding.** Apply a checker of known size. Compare neighbouring surfaces at equal world scale. Prioritize screens, faces and surfaces the player can approach. Dilate island borders through expected mip levels. An atlas that looks clean at full resolution can leak at distance.
+
+## Relief, breakup and placement
+
+07. **Tangent-space normal mapping.** Bake and render with compatible tangents, for example MikkTSpace. Check a raised seam from two light directions. Inverted dents may indicate a flipped green channel or tangent sign. Repair basis or import first. Blend detail normals with a normal-aware method such as reoriented normal mapping.
+08. **Height, parallax occlusion mapping (POM) and displacement.** Normals change shading. Parallax offsets texture lookup. Displacement changes geometry. Use POM for deep nearby paving, fade at grazing angles and distance, and check slipping shadows. Reserve geometric displacement for visible contours. Match collision for traversable relief.
+09. **Procedural noise and fractal Brownian motion (fBm).** Combine low-frequency material regions, medium features and restrained grain. Vary octave frequency with lacunarity and amplitude with gain. Anchor moving props in object space and terrain in world space. Filter octaves smaller than a pixel. Flat graphic planes can remain clean.
+10. **Macro variation and stochastic tiling.** Inspect from a high oblique view. Break repeated motifs with a broad tint mask, terrain patches or randomized tile transforms. Rotate tangent normals consistently. Check seams and contrast loss. A second low-resolution mask often costs less than several texture fetches.
+11. **Triplanar projection.** On stretched cliffs, blend three planar samples by normalized powers of absolute surface normal components. Reorient each projected normal into the same basis before blending. Test at axis transitions. Prefer authored UVs on constrained hardware or moving, deforming characters.
+12. **Splat maps, vertex painting and height blending.** Normalize layer weights and define a default for empty masks. Put grit below rock lips, dust on upward faces and mud where water collects. Incorporate height near layer boundaries. Avoid a soft airbrushed stripe between every material.
+13. **Decals, curvature and cavity masks.** Tell a use history with localized leaks, footprints, chipped corners or impact scars. Mask by surface direction to prevent projection through adjacent walls. Bound lifetime and count for dynamic marks. Check for z-fighting and robotic wear on every edge.
+
+## Special materials
+
+14. **Clearcoat and wetness.** Put a second, smoother lobe on varnish or car paint. For porous wet stone darken selectively, reduce local roughness and retain dry islands. Pool water on plausible horizontal areas. Check under overcast light before increasing gloss.
+15. **Sheen and anisotropy.** Use grazing-angle sheen for velvet and fabric. Use directional highlights for brushed metal and hair, aligned with the grain or strand tangent. Rotate the light to catch broken UV direction. A baked directional streak is a cheaper fixed-view option.
+16. **Subsurface scattering (SSS), transmission and wrap lighting.** Use thickness-dependent scattering for wax or skin. Thin leaves, ears and flags may need backlit transmission. A controlled wrap term can soften a diffuse terminator cheaply. Mask it away from opaque supports and check that facial planes survive.
+17. **Refraction, index of refraction (IOR) and absorption.** Establish thickness, normals and a background to refract. Tint by path length for coloured glass. Inspect overlapping panes, sorting and screen borders. Use an environment reflection plus a restrained tint if screen-space refraction breaks navigation cues.
+18. **Iridescence and thin-film interference.** Shift reflected colour with angle and film thickness on a bubble or oily patch. Check a slow orbit. Limit coverage and saturation to preserve team colours. Disable the lobe when its change is subpixel.
+19. **Alpha testing, coverage and premultiplied alpha.** Use cutouts for hard leaf edges, blending for smoke and matching blend math for premultiplied textures. Preserve mask coverage across mips. Inspect on black and white backgrounds. Edge halos often originate in transparent texel colours or mismatched alpha conventions.
+20. **Mipmaps, anisotropic filtering and specular anti-aliasing.** Use filtered mip chains for shrinking patterns and anisotropy for receding roads. For glitter on rough distant normals, filter the normal variance into roughness when supported. Check motion at several distances. Crisp nearest-neighbour art needs a separate scaling policy.
+
+## Worked diagnosis · identical plastic props
+
+Freeze a crate, wrench and rubber grip under one sky. If all highlights vanish with the environment disabled, inspect the environment and roughness response together. If the wrench alone stays black, inspect the metal mask and reflection coverage. If the grip mirrors the crate, inspect a grayscale roughness view and scalar multipliers. Compare again in the original scene while moving sideways. Stop when each material reads at the intended distance. Add no grain to compensate for an incorrect import.

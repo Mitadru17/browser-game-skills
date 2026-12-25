@@ -1,0 +1,4 @@
+interface:
+  display_name: "Browser Game Development"
+  short_description: "Build and test playable 2D and 3D browser games"
+  default_prompt: "Use $browser-game-dev to build and playtest a browser game from my brief."
