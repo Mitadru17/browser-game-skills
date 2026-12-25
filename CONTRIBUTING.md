@@ -1,37 +1,36 @@
-# Contributing
+# Contributing to Browser Game Skills
 
-A useful contribution helps an agent make a better game decision or catch a failure. Start with an example prompt, the behaviour you saw, and what would make the answer or implementation better. Use a minimal project or a small original snippet when possible.
+Start with one realistic request and the player-visible problem it exposes. Include an input sequence or project fixture, expected behaviour, the current result and the smallest useful change. Keep captures free of personal data.
 
-## Where to edit
+## Which files belong together
 
-- For gameplay, input, browser delivery or testing, edit the relevant chapter in `skills/browser-game-dev/references/`.
-- For a visual chapter, edit `skills/game-visual-polish/references/` and copy the changed file into `skills/browser-game-dev/references/` with the same name. Both packages must work after being downloaded separately.
-- Each chapter or asset needs a direct relative link from its package's `SKILL.md`. Keep the entry point short enough to scan and put detailed procedures in the chapters.
-- For a new rendering technique, include a symptom, a reversible intervention, a way to evaluate the change in motion and a fallback where relevant. Update the numbering, documentation and packaging check if the total changes.
-- For runtime changes, add a regression test that fails without the change. State any assumptions about clock units, browser APIs and device support.
+- A skill lives directly in `skills/<name>/`. Its `SKILL.md` declares a matching name, short description and license. Put long conditional guidance into linked local references. Make the folder usable after copying it out of the repository.
+- The browser and visual packages share seven visual chapters. Edit the chapter in `skills/game-visual-polish/references/` and synchronize the equivalent file inside `skills/browser-game-dev/references/`. Both must work individually.
+- The router's main table is the human guide. Keep it consistent with the full name index and optional phrase matcher. Include a conflicting prompt in `tests/test_routes.py` when changing priorities. A word match does not prove that an agent can reason through a whole task.
+- For an upstream fix, use [the pinned source](tools/upstream.json) and [credits](CREDITS.md). Keep Apache notices, mark modified files and preserve the local path, test and router adaptations. Do not replace the revision without comparing the affected helpers and licenses.
+- A new skill needs a local license, routing entry, example use, failure case, verification procedure and a marketplace entry. Change inventory assertions only for an intentional release change. Update the pack map, title counts and release docs together.
 
 ## Local checks
 
-From the repository root, use Python 3.10+ and Node.js 20+.
+Use Python 3.12, Node.js 24 and npm for parity with the browser test environment. A Python virtual environment is recommended. From the repository root:
 
 ```sh
-python tools/package.py
-node --test skills/browser-game-dev/assets/loop.test.mjs
+python -m pip install PyYAML==6.0.3 "Pillow>=10,<14" pygame-ce==2.5.8
+python tools/package.py --refresh
+python -m unittest discover -s tests -v
+node --test skills/browser-game-dev/assets/loop.test.mjs tests/specialists.test.mjs
+npm ci --ignore-scripts --prefix tests/web
+cd tests/web
+npx playwright install --only-shell chromium
+npm test
 ```
 
-On systems where the executable is named `python3`, substitute that name. The packaging check uses only the Python standard library. It validates the repository's simple metadata layout, local links, shared chapters, marketplace paths, numbered techniques and license copies. It then builds and reopens each ZIP, assembles the single-file Markdown guide and writes checksums under `dist/`. Build artifacts stay out of Git.
+Use `python3` where appropriate. On Linux the browser may also require OS packages. Use Playwright's `--with-deps` on an appropriate test machine. For an existing Chrome installation set `PLAYTEST_CHANNEL=chrome` instead. Set `PYTHON` to the interpreter executable if the browser test cannot find it. The CI workflow provisions the Linux-only examples and dedicated engine jobs. Inspect the skip summary on other systems.
 
-With the relevant clients installed, you can also test discovery from the repository root:
+Back at the repository root, run `python tools/package.py` without `--refresh` to check the committed index. From a disposable project test `npx skills add <absolute-path-to-clone> --list`. With Claude Code available run `claude plugin validate .claude-plugin/marketplace.json --strict` in the repository. Confirm one focused fix and one mixed request choose the intended specialists.
 
-```sh
-npx skills add . --list
-claude plugin validate .claude-plugin/marketplace.json --strict
-```
+## Packaging and release
 
-## Review a change
+The Python builder checks YAML, packaged links, notices, routing inventory, the visual library, the generated catalog and archive contents. It writes ZIPs, combined Markdown and checksums under `dist/`. Generated archives do not belong in Git. The catalog is versioned.
 
-Try one relevant prompt from the README in a fresh project. For a visual fix, include matched captures or explain why only static review was possible. For an installation problem, include the client version, installation scope and actual directory layout. Remove private paths, credentials and proprietary files. Keep pull requests focused. By contributing, you agree to distribute the contribution under the repository's MIT license.
-
-## Maintainer release checklist
-
-Update the marketplace version, changelog and pinned README links together. Run the checks from a clean checkout. Tag the tested commit. Attach both skill ZIPs, the universal Markdown file and `SHA256SUMS.txt` to a GitHub release. Verify anonymous download and test an install from the public URL in an empty project before announcing it.
+Before tagging, verify the public build jobs and review output from the actual release commit. Check that downloads match the checksum manifest and test a selective install plus a complete install in separate empty projects. Never imply that a metadata check or headless example is a full editor or device test.

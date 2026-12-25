@@ -1,7 +1,7 @@
-# Security and privacy
+# Reporting a problem
 
-The skill packages contain Markdown, metadata and optional JavaScript examples. Installation does not require access to an API key, production server or private game project. Review instructions and executable files before giving an agent permission to use them. Keep your agent's ordinary permission controls in place.
+The collection contains instructions and optional examples, including project checkers, scaffolding scripts, browser automation and build helpers. Review the selected skill, dependencies and commands before running them. Use a disposable copy for test runs that write files. Keep normal permission controls enabled and use a separate profile or save. Public instructions never require pasting credentials into chat.
 
-For a sensitive issue, use **Security → Report a vulnerability** on GitHub if available. Otherwise open an issue requesting a private contact channel without posting the sensitive details. Do not include tokens, private repository URLs, customer data or unpublished game assets in a public report.
+Use GitHub's private vulnerability reporting option if available. Otherwise request a private contact channel in an issue without posting sensitive information. Include the version, client, operating system and impact. Withhold credentials, personal data, unreleased game content and private repository links from public reports.
 
-For a public, non-sensitive issue, include the affected version, client, operating system, steps to reproduce and observed impact. Release checksums help detect incomplete or altered downloads when compared against the published checksum file. They are not signatures.
+Release checksums can detect mismatched downloads against the published manifest. They are not signatures.
