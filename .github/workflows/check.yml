@@ -57,12 +57,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - name: Install the headless player's audio runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libopenal1
       - run: |
           cd "$RUNNER_TEMP"
           curl --fail --location --retry 3 https://github.com/defold/defold/releases/download/1.14.2/bob.jar -o bob.jar
           echo "360254ced485cd1ed35c56143acefc3954ee3753745e110699643c9fc9cdf7c9  bob.jar" | sha256sum --check
           echo "BOB_JAR=$RUNNER_TEMP/bob.jar" >> "$GITHUB_ENV"
       - run: python -m unittest tests.test_defold_examples -v
+        env:
+          ALSOFT_DRIVERS: 'null'
 
   browser:
     runs-on: ubuntu-latest
