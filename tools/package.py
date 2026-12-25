@@ -162,6 +162,20 @@ def universal(entries):
     return p
 
 
+def bundle(name, files_by_name):
+    target = DIST / name
+    with ZipFile(target, "w") as archive_file:
+        for member, p in sorted(files_by_name.items()):
+            info = ZipInfo(member, (2026,1,1,0,0,0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive_file.writestr(info,p.read_bytes(),compress_type=ZIP_DEFLATED)
+    with ZipFile(target) as archive_file:
+        for member,p in files_by_name.items():
+            require(archive_file.read(member)==p.read_bytes(),member)
+    return target
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--refresh",action="store_true",help="Regenerate docs/CATALOG.md")
@@ -191,6 +205,11 @@ def main():
         check_links(p,ROOT)
     DIST.mkdir(exist_ok=True)
     artifacts = [archive(n,[n]) for n in DIRS]
+    artifacts.append(bundle("individual-skills.zip",{p.name:p for p in artifacts}))
+    artifacts.append(bundle("playable-examples.zip",{
+        "LICENSE": ROOT/"LICENSE",
+        "last-light.html": ROOT/"examples/last-light.html",
+        "signal-pass.html": ROOT/"examples/signal-pass.html"}))
     for k,v in BUNDLES.items():
         require(len(v)>1 and len(v)==len(set(v)), "Invalid bundle: "+k)
         artifacts.append(archive("pack-"+k,v))

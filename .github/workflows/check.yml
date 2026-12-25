@@ -45,6 +45,25 @@ jobs:
       - run: node --test skills/browser-game-dev/assets/loop.test.mjs tests/specialists.test.mjs
       - run: python -m unittest discover -s tests -v
 
+  defold:
+    name: Defold 1.14.2 headless bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 https://github.com/defold/defold/releases/download/1.14.2/bob.jar -o bob.jar
+          echo "360254ced485cd1ed35c56143acefc3954ee3753745e110699643c9fc9cdf7c9  bob.jar" | sha256sum --check
+          echo "BOB_JAR=$RUNNER_TEMP/bob.jar" >> "$GITHUB_ENV"
+      - run: python -m unittest tests.test_defold_examples -v
+
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 12
